@@ -5,10 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#080b13">
-  <title>Home</title>
+  <title>Yunfei Song | Smoothed Online Learning</title>
+  <meta name="description" content="An ETH Zürich Guarantees in Machine Learning project on regret bounds for smoothed online learning.">
   <link rel="icon" href="data:,">
   <style>
-    :root { color-scheme: dark; background: #080b13; }
+    :root {
+      color-scheme: dark;
+      background: #080b13;
+      color: #edf1fb;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+    }
 
     *, *::before, *::after { box-sizing: border-box; }
 
@@ -17,6 +23,7 @@
     main {
       position: relative;
       isolation: isolate;
+      display: grid;
       min-height: 100vh;
       min-height: 100svh;
       overflow: hidden;
@@ -71,6 +78,148 @@
       display: block;
       width: 100%;
       height: 100%;
+      pointer-events: none;
+    }
+
+    .site-shell {
+      position: relative;
+      width: min(100% - 2 * clamp(1.75rem, 8vw, 8rem), 82rem);
+      margin-inline: auto;
+      padding-block: clamp(2.75rem, 6.5vh, 4.75rem);
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .site-header { position: relative; z-index: 1; }
+
+    .site-name {
+      color: #eef1fb;
+      font-size: .9375rem;
+      font-weight: 620;
+      text-decoration: none;
+    }
+
+    .project {
+      position: relative;
+      z-index: 1;
+      align-self: center;
+      max-width: min(57%, 35rem);
+      padding-block: 4rem 2rem;
+    }
+
+    .course {
+      margin: 0 0 1.35rem;
+      color: #a1e5ee;
+      font-size: .875rem;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+
+    h1 {
+      max-width: 14ch;
+      margin: 0 0 1.25rem;
+      font-size: clamp(3.25rem, 5.45vw, 5.85rem);
+      font-weight: 630;
+      letter-spacing: -.068em;
+      line-height: .98;
+      text-wrap: balance;
+    }
+
+    .question {
+      max-width: 39ch;
+      margin: 0 0 1rem;
+      color: #e2e8f7;
+      font-size: clamp(1.125rem, 1.55vw, 1.35rem);
+      line-height: 1.48;
+      text-wrap: pretty;
+    }
+
+    .summary {
+      max-width: 56ch;
+      margin: 0;
+      color: #bec8df;
+      font-size: 1rem;
+      line-height: 1.7;
+      text-wrap: pretty;
+    }
+
+    .math {
+      font-family: Georgia, serif;
+      white-space: nowrap;
+    }
+
+    .project-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem;
+      margin-block: 1.85rem 1.6rem;
+    }
+
+    .project-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 46px;
+      padding: .65rem 1rem;
+      border: 1px solid #acc4f252;
+      border-radius: 5px;
+      background: #101729;
+      color: #edf2ff;
+      font-size: .9375rem;
+      font-weight: 620;
+      text-decoration: none;
+    }
+
+    .project-links .primary {
+      border-color: #a7e8f0;
+      background: #a7e8f0;
+      color: #091723;
+    }
+
+    .project-links a:hover {
+      border-color: #c6ecff;
+      background: #202c43;
+    }
+
+    .project-links .primary:hover { background: #c6f4fa; }
+
+    a:focus-visible {
+      outline: 2px solid #b8a4fd;
+      outline-offset: 5px;
+    }
+
+    .project-credit {
+      max-width: 54ch;
+      margin: 0;
+      color: #a6b4cd;
+      font-size: .875rem;
+      line-height: 1.65;
+    }
+
+    .project-credit a {
+      color: #cad5ee;
+      text-decoration-color: #8a9fcb;
+      text-underline-offset: .19em;
+    }
+
+    .project-credit a:hover { color: #f1f2ff; }
+
+    .sculpture {
+      position: absolute;
+      inset: 9% -4% 2% 47%;
+      pointer-events: none;
+    }
+
+    @media (max-width: 860px) {
+      .site-shell { grid-template-rows: auto auto auto; }
+      .project { max-width: 36rem; padding-block: 3.35rem 0; }
+      h1 { font-size: clamp(3rem, 10vw, 5rem); }
+      .sculpture {
+        position: relative;
+        inset: auto;
+        width: min(100%, 34rem);
+        height: clamp(14rem, 62vw, 26rem);
+        margin: 1.5rem auto -1rem;
+      }
     }
 
     @media (max-width: 600px) {
@@ -80,10 +229,28 @@
   </style>
 </head>
 <body>
-  <main aria-label="Abstract geometric light sculpture">
+  <main>
     <div class="grid" aria-hidden="true"></div>
-    <canvas id="sculpture" aria-hidden="true"></canvas>
     <div class="frame" aria-hidden="true"></div>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="site-name" href="./">Yunfei Song</a>
+      </header>
+      <article class="project" aria-labelledby="project-title">
+        <p class="course">Guarantees in Machine Learning · ETH Zürich · 2023</p>
+        <h1 id="project-title">Smoothed Online Learning</h1>
+        <p class="question">How does regret change when an adversary can choose a new data distribution each round?</p>
+        <p class="summary">I formalized a regret bound for nonparametric function classes when the adversary’s smoothness <span class="math"><i>σ</i><sub>t</sub></span> varies by round (Proposition 3.2.1). We also examined the improper-learning algorithm’s reliance on a known time horizon and proposed a discounted lookahead mechanism.</p>
+        <div class="project-links">
+          <a class="primary" href="https://drive.google.com/file/d/1qe3ZfIv0KNTm0BMKK53Aosp-EUeZFghc/view">Read report</a>
+          <a href="https://drive.google.com/file/d/1FnzyRf-5VqmS0vbFMwf2xlPwhHmleMz4/view?usp=sharing">View slides</a>
+        </div>
+        <p class="project-credit">Joint work with Shubham Chowdhary. Mentored by <a href="https://scholar.google.com/citations?user=yDkAhccAAAAJ&amp;hl=en">Gil Kur</a> in <a href="https://sml.inf.ethz.ch/group/fannyy/">Fanny Yang</a>’s course. Based on <a href="https://arxiv.org/abs/2202.04690">Block et al. (2022)</a>.</p>
+      </article>
+      <div class="sculpture" aria-hidden="true">
+        <canvas id="sculpture"></canvas>
+      </div>
+    </div>
   </main>
   <script>
     (() => {
@@ -154,7 +321,7 @@
         canvas.height = Math.round(height * density);
         context.setTransform(density, 0, 0, density, 0, 0);
 
-        scale = Math.min(width * (width <= 600 ? 0.181 : 0.178), height * 0.192, 252);
+        scale = Math.min(width * 0.202, height * 0.184, 171);
         centerX = width / 2 - 0.14 * scale;
         centerY = height * 0.461;
         palette = context.createLinearGradient(
@@ -308,8 +475,8 @@
 
       window.addEventListener('pointermove', (event) => {
         if (motion.matches || !hover.matches || !width || !height) return;
-        pointer.targetX = (event.clientX / width - 0.5) * 2;
-        pointer.targetY = (event.clientY / height - 0.5) * 2;
+        pointer.targetX = (event.clientX / window.innerWidth - 0.5) * 2;
+        pointer.targetY = (event.clientY / window.innerHeight - 0.5) * 2;
       }, { passive: true });
       document.documentElement.addEventListener('pointerleave', () => {
         pointer.targetX = pointer.targetY = 0;
