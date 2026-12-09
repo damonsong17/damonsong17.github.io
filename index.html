@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#080b13">
-  <title>Yunfei Song | Selected Projects</title>
-  <meta name="description" content="Selected projects by Yunfei Song in machine learning and computational finance.">
+  <title>Yunfei Song | Projects and Publications</title>
+  <meta name="description" content="Selected projects and publications by Yunfei Song in machine learning, computational finance, and life cycle assessment.">
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -261,6 +261,18 @@
     .seminar .question { max-width: 47ch; }
     .seminar .project-links { margin-bottom: 0; }
 
+    .publication h2 {
+      max-width: 34ch;
+      font-size: clamp(2rem, 4.1vw, 3.75rem);
+      letter-spacing: -.045em;
+      line-height: 1.12;
+    }
+
+    .publication .project-credit {
+      max-width: 72ch;
+      margin-bottom: 1rem;
+    }
+
     @media (max-width: 860px) {
       .featured-project { min-height: auto; }
       .project { max-width: 36rem; padding-block: 3.35rem 0; }
@@ -287,9 +299,10 @@
     <div class="site-shell">
       <header class="site-header">
         <a class="site-name" href="./">Yunfei Song</a>
-        <nav class="project-nav" aria-label="Projects">
+        <nav class="project-nav" aria-label="Portfolio sections">
           <a href="#online-learning">GML</a>
           <a href="#computational-finance">Computational Finance</a>
+          <a href="#publications">Publications</a>
         </nav>
       </header>
       <section class="featured-project" id="online-learning" aria-labelledby="project-title">
@@ -315,6 +328,15 @@
         <p class="summary">We presented Hans Buehler and Evgeny Ryskin’s discrete local volatility framework. We covered how to fit an arbitrage-free surface to observed option prices, construct a discrete martingale that reprices the fitted options, and build consistent transitions between quoted maturities.</p>
         <div class="project-links">
           <a class="primary" href="./comp-fin.pdf">View presentation</a>
+        </div>
+      </article>
+      <article class="seminar publication" id="publications" aria-labelledby="alchemia-title">
+        <p class="course">Green Chemistry · 2026 · 28 (30), 12726–12739</p>
+        <h2 id="alchemia-title">Scaling life cycle assessment with augmented data extraction from chemical process models</h2>
+        <p class="project-credit">Lukas Spiekermann, Hitesh Sewani, Sebastian Lochmann, Samuel Hummel, <strong>Yunfei Song</strong>, Johannes Schilling, Benedikt Winter, Luca Bosetti, Jan Seiler, Sangwon Suh, and André Bardow</p>
+        <p class="summary">The paper presents ALCHEMIA, a tool that transfers chemical process simulation data into life cycle inventories and helps link process flows to environmental impacts.</p>
+        <div class="project-links">
+          <a class="primary" href="https://pubs.rsc.org/gc/article/28/30/12726/1279179/Scaling-life-cycle-assessment-with-augmented-data">Read paper</a>
         </div>
       </article>
     </div>
