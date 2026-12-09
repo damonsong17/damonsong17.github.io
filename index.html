@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#080b13">
-  <title>Yunfei Song | Smoothed Online Learning</title>
-  <meta name="description" content="An ETH Zürich Guarantees in Machine Learning project on regret bounds for smoothed online learning.">
+  <title>Yunfei Song | Selected Projects</title>
+  <meta name="description" content="Selected projects by Yunfei Song in machine learning and computational finance.">
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -35,7 +35,9 @@
 
     .grid {
       position: absolute;
-      inset: 0;
+      inset: 0 0 auto;
+      height: 100vh;
+      height: 100svh;
       background-image:
         linear-gradient(90deg, #9cc6fb13 1px, transparent 1px),
         linear-gradient(#9cc6fb13 1px, transparent 1px);
@@ -82,21 +84,51 @@
     }
 
     .site-shell {
+      --page-padding: clamp(2.75rem, 6.5vh, 4.75rem);
       position: relative;
       width: min(100% - 2 * clamp(1.75rem, 8vw, 8rem), 82rem);
       margin-inline: auto;
-      padding-block: clamp(2.75rem, 6.5vh, 4.75rem);
-      display: grid;
-      grid-template-rows: auto 1fr;
+      padding-block: var(--page-padding);
     }
 
-    .site-header { position: relative; z-index: 1; }
+    .site-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .75rem 1.5rem;
+    }
 
     .site-name {
       color: #eef1fb;
       font-size: .9375rem;
       font-weight: 620;
       text-decoration: none;
+    }
+
+    .project-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1.25rem;
+    }
+
+    .project-nav a {
+      padding-block: .35rem;
+      color: #b4c3de;
+      font-size: .875rem;
+      text-decoration: none;
+    }
+
+    .project-nav a:hover { color: #edf2ff; }
+
+    .featured-project {
+      position: relative;
+      display: grid;
+      min-height: calc(100vh - 2 * var(--page-padding) - 2rem);
+      min-height: calc(100svh - 2 * var(--page-padding) - 2rem);
+      scroll-margin-top: 1.5rem;
     }
 
     .project {
@@ -209,8 +241,28 @@
       pointer-events: none;
     }
 
+    .seminar {
+      margin-top: var(--page-padding);
+      padding-block: clamp(3rem, 8vw, 7rem) clamp(3rem, 7vw, 6rem);
+      border-top: 1px solid #a4bee72b;
+      scroll-margin-top: 1.5rem;
+    }
+
+    .seminar h2 {
+      max-width: 17ch;
+      margin: 0 0 1.25rem;
+      font-size: clamp(2.65rem, 5.2vw, 5.4rem);
+      font-weight: 630;
+      letter-spacing: -.068em;
+      line-height: 1.03;
+      text-wrap: balance;
+    }
+
+    .seminar .question { max-width: 47ch; }
+    .seminar .project-links { margin-bottom: 0; }
+
     @media (max-width: 860px) {
-      .site-shell { grid-template-rows: auto auto auto; }
+      .featured-project { min-height: auto; }
       .project { max-width: 36rem; padding-block: 3.35rem 0; }
       h1 { font-size: clamp(3rem, 10vw, 5rem); }
       .sculpture {
@@ -235,21 +287,36 @@
     <div class="site-shell">
       <header class="site-header">
         <a class="site-name" href="./">Yunfei Song</a>
+        <nav class="project-nav" aria-label="Projects">
+          <a href="#online-learning">GML</a>
+          <a href="#computational-finance">Computational Finance</a>
+        </nav>
       </header>
-      <article class="project" aria-labelledby="project-title">
-        <p class="course">Guarantees in Machine Learning · ETH Zürich · 2023</p>
-        <h1 id="project-title">Smoothed Online Learning</h1>
-        <p class="question">An online learner makes predictions as data arrive and learns from feedback along the way. What guarantees are possible when an adversary can adapt to the learner’s past predictions?</p>
-        <p class="summary">We extended a regret bound for nonparametric function classes to allow the adversary’s smoothness <span class="math"><i>σ</i><sub>t</sub></span> to vary by round. We also examined the improper-learning algorithm’s reliance on a known time horizon and proposed a discounted lookahead mechanism.</p>
-        <div class="project-links">
-          <a class="primary" href="https://drive.google.com/file/d/1qe3ZfIv0KNTm0BMKK53Aosp-EUeZFghc/view">Read report</a>
-          <a href="https://drive.google.com/file/d/1FnzyRf-5VqmS0vbFMwf2xlPwhHmleMz4/view?usp=sharing">View slides</a>
+      <section class="featured-project" id="online-learning" aria-labelledby="project-title">
+        <article class="project">
+          <p class="course">Guarantees in Machine Learning · ETH Zürich · 2023</p>
+          <h1 id="project-title">Smoothed Online Learning</h1>
+          <p class="question">An online learner makes predictions as data arrive and learns from feedback along the way. What guarantees are possible when an adversary can adapt to the learner’s past predictions?</p>
+          <p class="summary">We extended a regret bound for nonparametric function classes to allow the adversary’s smoothness <span class="math"><i>σ</i><sub>t</sub></span> to vary by round. We also examined the improper-learning algorithm’s reliance on a known time horizon and proposed a discounted lookahead mechanism.</p>
+          <div class="project-links">
+            <a class="primary" href="https://drive.google.com/file/d/1qe3ZfIv0KNTm0BMKK53Aosp-EUeZFghc/view">Read report</a>
+            <a href="https://drive.google.com/file/d/1FnzyRf-5VqmS0vbFMwf2xlPwhHmleMz4/view?usp=sharing">View slides</a>
+          </div>
+          <p class="project-credit">Course project under <a href="https://scholar.google.com/citations?user=yDkAhccAAAAJ&amp;hl=en">Dr. Gil Kur</a> and <a href="https://sml.inf.ethz.ch/group/fannyy/">Prof. Dr. Fanny Yang</a> at the <a href="https://sml.inf.ethz.ch/">SML Group</a>. Based on <a href="https://arxiv.org/abs/2202.04690">Block et al. (2022)</a>.</p>
+        </article>
+        <div class="sculpture" aria-hidden="true">
+          <canvas id="sculpture"></canvas>
         </div>
-        <p class="project-credit">Course project under <a href="https://scholar.google.com/citations?user=yDkAhccAAAAJ&amp;hl=en">Dr. Gil Kur</a> and <a href="https://sml.inf.ethz.ch/group/fannyy/">Prof. Dr. Fanny Yang</a> at the <a href="https://sml.inf.ethz.ch/">SML Group</a>. Based on <a href="https://arxiv.org/abs/2202.04690">Block et al. (2022)</a>.</p>
+      </section>
+      <article class="seminar" id="computational-finance" aria-labelledby="seminar-title">
+        <p class="course">Seminar in Computational Finance · December 2024</p>
+        <h2 id="seminar-title">Discrete Local Volatility for Large Time Steps</h2>
+        <p class="question">How can a local volatility model fit option prices when quotes are available at only a few strikes and maturities?</p>
+        <p class="summary">We presented Hans Buehler and Evgeny Ryskin’s discrete local volatility framework. We covered how to fit an arbitrage-free surface to observed option prices, construct a discrete martingale that reprices the fitted options, and build consistent transitions between quoted maturities.</p>
+        <div class="project-links">
+          <a class="primary" href="./comp-fin.pdf">View presentation</a>
+        </div>
       </article>
-      <div class="sculpture" aria-hidden="true">
-        <canvas id="sculpture"></canvas>
-      </div>
     </div>
   </main>
   <script>
