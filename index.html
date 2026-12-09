@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080b13">
+  <title>Home</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: dark; background: #080b13; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body { margin: 0; }
+
+    main {
+      position: relative;
+      isolation: isolate;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 32% 35%, #152a3c78, transparent 40%),
+        radial-gradient(ellipse at 68% 61%, #2c17497a, transparent 38%),
+        radial-gradient(ellipse at 50% 44%, #10172a 0, #0a0e19 48%, #06080e 88%);
+    }
+
+    .grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(90deg, #9cc6fb13 1px, transparent 1px),
+        linear-gradient(#9cc6fb13 1px, transparent 1px);
+      background-size: 62px 62px;
+      background-position: center;
+      mask-image: radial-gradient(ellipse at center, #000 10%, transparent 71%);
+      opacity: .72;
+      pointer-events: none;
+    }
+
+    .frame {
+      --edge: clamp(18px, 3.2vw, 54px);
+      --corner: 16px;
+      --line: #aac7f15c;
+      position: absolute;
+      inset: var(--edge);
+      border: 1px solid #a4bee719;
+      pointer-events: none;
+    }
+
+    .frame::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      background:
+        linear-gradient(var(--line), var(--line)) top left / var(--corner) 1px,
+        linear-gradient(var(--line), var(--line)) top left / 1px var(--corner),
+        linear-gradient(var(--line), var(--line)) top right / var(--corner) 1px,
+        linear-gradient(var(--line), var(--line)) top right / 1px var(--corner),
+        linear-gradient(var(--line), var(--line)) bottom left / var(--corner) 1px,
+        linear-gradient(var(--line), var(--line)) bottom left / 1px var(--corner),
+        linear-gradient(var(--line), var(--line)) bottom right / var(--corner) 1px,
+        linear-gradient(var(--line), var(--line)) bottom right / 1px var(--corner);
+      background-repeat: no-repeat;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    @media (max-width: 600px) {
+      .grid { background-size: 42px 42px; }
+      .frame { --corner: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main aria-label="Abstract geometric light sculpture">
+    <div class="grid" aria-hidden="true"></div>
+    <canvas id="sculpture" aria-hidden="true"></canvas>
+    <div class="frame" aria-hidden="true"></div>
+  </main>
+  <script>
+    (() => {
+      const canvas = document.querySelector('#sculpture');
+      const context = canvas.getContext('2d');
+      if (!context) return;
+
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const hover = matchMedia('(hover: hover) and (pointer: fine)');
+      const tau = Math.PI * 2;
+      const sections = 144;
+      const sides = 38;
+      const points = [];
+      const dust = [];
+      const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+      const levels = [0.055, 0.1, 0.18, 0.28, 0.42, 0.62, 0.82, 0.98];
+
+      let width = 0;
+      let height = 0;
+      let centerX = 0;
+      let centerY = 0;
+      let scale = 1;
+      let palette;
+      let lastDraw = -Infinity;
+      let animation = 0;
+      let start = null;
+
+      for (let i = 0; i < sections; i++) {
+        const u = tau * i / sections;
+        const cosU = Math.cos(u);
+        const sinU = Math.sin(u);
+        const radius = 1.51 + 0.12 * Math.cos(3 * u + 0.3) + 0.03 * Math.cos(6 * u);
+        const thickness = 0.37 + 0.09 * Math.sin(3 * u + 0.8);
+
+        for (let j = 0; j < sides; j++) {
+          const v = tau * j / sides + 2 * u + 0.32 * Math.sin(3 * u);
+          const cv = Math.cos(v);
+          const sv = Math.sin(v);
+          const outer = radius + thickness * cv;
+          points.push({
+            x: outer * cosU,
+            y: outer * sinU,
+            z: 1.33 * thickness * sv + 0.15 * Math.sin(3 * u + 0.65),
+            nx: cv * cosU, ny: cv * sinU, nz: sv,
+            px: 0, py: 0, shade: 0
+          });
+        }
+      }
+
+      let randomState = 7307;
+      function random() {
+        randomState = (1664525 * randomState + 1013904223) >>> 0;
+        return randomState / 4294967296;
+      }
+
+      for (let i = 0; i < 72; i++) {
+        dust.push({ x: random(), y: random(), size: 0.4 + random() * 1.3, alpha: 0.07 + random() * 0.25 });
+      }
+
+      function resize() {
+        const bounds = canvas.getBoundingClientRect();
+        width = bounds.width;
+        height = bounds.height;
+        if (!width || !height) return;
+
+        const density = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * density);
+        canvas.height = Math.round(height * density);
+        context.setTransform(density, 0, 0, density, 0, 0);
+
+        scale = Math.min(width * (width <= 600 ? 0.181 : 0.178), height * 0.192, 252);
+        centerX = width / 2 - 0.14 * scale;
+        centerY = height * 0.461;
+        palette = context.createLinearGradient(
+          centerX - 1.8 * scale, centerY - 1.3 * scale,
+          centerX + 1.8 * scale, centerY + 1.3 * scale
+        );
+        palette.addColorStop(0, '#60f3df');
+        palette.addColorStop(0.24, '#92e9ff');
+        palette.addColorStop(0.47, '#7699ff');
+        palette.addColorStop(0.75, '#aa82fb');
+        palette.addColorStop(1, '#dc9eff');
+        draw(motion.matches || start === null ? 0 : (performance.now() - start) / 1000);
+      }
+
+      function traceOrbit(paths, radius, phase, direction, segments, project) {
+        for (let i = 0; i <= segments; i++) {
+          const angle = phase + direction * 1.48 * Math.PI * i / segments;
+          const z = 0.12 * Math.sin(2 * angle + phase);
+          const p = project(radius * Math.cos(angle), radius * Math.sin(angle), z);
+          if (i === 0) paths.moveTo(p.x, p.y);
+          else paths.lineTo(p.x, p.y);
+        }
+      }
+
+      function draw(time) {
+        if (!width || !height) return;
+        context.clearRect(0, 0, width, height);
+        context.globalAlpha = 1;
+
+        const tilt = 0.63 + 0.08 * Math.sin(time * 0.26) + pointer.y * 0.12;
+        const yaw = -0.33 + 0.12 * Math.sin(time * 0.22) + pointer.x * 0.18;
+        const roll = -0.34 + 0.05 * Math.sin(time * 0.19);
+        const sinX = Math.sin(tilt), cosX = Math.cos(tilt);
+        const sinY = Math.sin(yaw), cosY = Math.cos(yaw);
+        const sinZ = Math.sin(roll), cosZ = Math.cos(roll);
+
+        function project(x, y, z) {
+          const y1 = y * cosX - z * sinX;
+          const z1 = y * sinX + z * cosX;
+          const x2 = x * cosY + z1 * sinY;
+          const depth = z1 * cosY - x * sinY;
+          const size = scale * 5.6 / (5.6 - depth);
+          return {
+            x: centerX + (x2 * cosZ - y1 * sinZ) * size,
+            y: centerY + (x2 * sinZ + y1 * cosZ) * size,
+            depth
+          };
+        }
+
+        for (const mote of dust) {
+          const x = mote.x * width + pointer.x * 8;
+          const y = mote.y * height + pointer.y * 8;
+          context.fillStyle = '#bbcaff';
+          context.globalAlpha = mote.alpha;
+          context.fillRect(x, y, mote.size, mote.size);
+        }
+
+        const paths = levels.map(() => new Path2D());
+
+        for (const point of points) {
+          const pos = project(point.x, point.y, point.z);
+          const normalDepth = (point.ny * sinX + point.nz * cosX) * cosY - point.nx * sinY;
+          const frontLight = Math.max(0, normalDepth + 0.08);
+          const rimLight = Math.exp(-11 * normalDepth * normalDepth) * 0.23;
+          point.px = pos.x;
+          point.py = pos.y;
+          point.shade = 1.4 + 3.9 * frontLight + 4 * rimLight + 1.05 * pos.depth;
+        }
+
+        function edge(a, b, weight) {
+          const shade = Math.floor((a.shade + b.shade) / 2 + weight);
+          const segment = paths[Math.max(0, Math.min(levels.length - 1, shade))];
+          segment.moveTo(a.px, a.py);
+          segment.lineTo(b.px, b.py);
+        }
+
+        for (let i = 0; i < sections; i++) {
+          const row = i * sides;
+          const next = ((i + 1) % sections) * sides;
+          for (let j = 0; j < sides; j++) {
+            edge(points[row + j], points[next + j], j % 6 === 0 ? 1.3 : 0);
+            if (i % 3 === 0) edge(points[row + j], points[row + (j + 1) % sides], -0.9);
+          }
+        }
+
+        context.strokeStyle = palette;
+        context.globalAlpha = 0.09;
+        context.lineWidth = 3.2;
+        context.stroke(paths[6]);
+        context.stroke(paths[7]);
+        context.lineWidth = 0.9;
+        for (let i = 0; i < paths.length; i++) {
+          context.globalAlpha = levels[i];
+          context.stroke(paths[i]);
+        }
+
+        const outerOrbit = new Path2D();
+        const innerOrbit = new Path2D();
+        traceOrbit(outerOrbit, 2.24, -2.35, 1, 132, project);
+        traceOrbit(innerOrbit, 2.12, 0.97, -1, 132, project);
+        context.globalAlpha = 0.29;
+        context.lineWidth = 0.67;
+        context.stroke(outerOrbit);
+        context.globalAlpha = 0.15;
+        context.stroke(innerOrbit);
+
+        for (const [angle, radius, phase, color] of [
+          [-2.35, 2.24, -2.35, '#9af4ff'],
+          [0.97, 2.12, 0.97, '#d0aaff'],
+          [1.69, 2.24, -2.35, '#a697ff']
+        ]) {
+          const z = 0.12 * Math.sin(2 * angle + phase);
+          const p = project(radius * Math.cos(angle), radius * Math.sin(angle), z);
+          context.globalAlpha = 0.64;
+          context.fillStyle = color;
+          context.beginPath();
+          context.arc(p.x, p.y, 1.35, 0, tau);
+          context.fill();
+          context.globalAlpha = 0.22;
+          context.strokeStyle = color;
+          context.beginPath();
+          context.arc(p.x, p.y, 4.2, 0, tau);
+          context.stroke();
+        }
+
+        context.globalAlpha = 1;
+      }
+
+      function frame(timestamp) {
+        if (start === null) start = timestamp;
+        if (timestamp - lastDraw >= 32) {
+          pointer.x += (pointer.targetX - pointer.x) * 0.065;
+          pointer.y += (pointer.targetY - pointer.y) * 0.065;
+          draw((timestamp - start) / 1000);
+          lastDraw = timestamp;
+        }
+        animation = requestAnimationFrame(frame);
+      }
+
+      function setMotion() {
+        cancelAnimationFrame(animation);
+        start = null;
+        if (motion.matches) {
+          pointer.x = pointer.y = pointer.targetX = pointer.targetY = 0;
+          draw(0);
+        } else {
+          lastDraw = -Infinity;
+          animation = requestAnimationFrame(frame);
+        }
+      }
+
+      window.addEventListener('pointermove', (event) => {
+        if (motion.matches || !hover.matches || !width || !height) return;
+        pointer.targetX = (event.clientX / width - 0.5) * 2;
+        pointer.targetY = (event.clientY / height - 0.5) * 2;
+      }, { passive: true });
+      document.documentElement.addEventListener('pointerleave', () => {
+        pointer.targetX = pointer.targetY = 0;
+      });
+      motion.addEventListener('change', setMotion);
+      new ResizeObserver(resize).observe(canvas);
+      resize();
+      setMotion();
+    })();
+  </script>
+</body>
+</html>
